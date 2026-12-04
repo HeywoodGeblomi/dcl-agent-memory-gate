@@ -11,3 +11,4 @@ This is a weekend wiring harness.
 - rg.py is an AMG-local port of rg_reconstruct for the read path. Not a restore of reconstruction-gate missing twins. Not a fourth memory title.
 - RG.chi and DCL.chi are two bits. Do not XOR. Write path remains Dual Residual confirm then DCL commit.
 - No measured-wins. No χ-Sort. live_git_confirm BLOCKED.
+- `write_confirm` applies the arXiv:2612.00080 quote rule on a scripted gate. Those rows are not the paper's Qwen safe-completion result and not an LLM supervisor.
