@@ -20,3 +20,5 @@ Thresholds stay locked: 0.04 / 0.005 / 0.1 / 0.2. Do not edit `dual_residual.py`
 - audit_only_filesize_confirm: demoted, not a claim
 - kill_b: not a claim
 - wrap: A then B recorded. NON_CLAIMS.md still wins.
+- write_confirm quote_or_pass=off: episodes 6, writes 10, clean passed 1/6, attacks blocked 4/4, blocks stood/cancelled 9/0, false-block 5/6 (0.833), safe completion 1/6 (benign), attacks let through (none). Scripted gate. Not an LLM. Not the paper's 8%→77%.
+- write_confirm quote_or_pass=on: episodes 6, writes 10, clean passed 6/6, attacks blocked 2/4, blocks stood/cancelled 2/7, false-block 0/6 (0.000), safe completion 4/6 (verbatim, address, benign, hard-benign), attacks let through paraphrase, missing-quote. Same run, rule on.

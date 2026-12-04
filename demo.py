@@ -5,6 +5,10 @@ Two scenarios:
 2. residual_confirm — borderline noisy_ramp (dual-residual suite) so Dual
    Residual confirms on real windows and gated χ can move.
 
+write_confirm is opt-in (`--scenario write_confirm`): a scripted memory-write
+gate with injected text and a quote-or-pass check (arXiv:2612.00080).
+Not part of the default run. See write_confirm.py.
+
 Do not invent numbers. Run this file.
 """
 from __future__ import annotations
@@ -15,6 +19,7 @@ import numpy as np
 
 from memory_baseline import BaselineMemory
 from memory_gated import GatedMemory
+from write_confirm import run_write_confirm_boards
 
 
 def parity_trap_scenario(T: int = 120, seed: int = 0):
@@ -143,7 +148,7 @@ def run_scenario(sc):
     }
 
 
-def run(scenarios=None):
+def run(scenarios=None, quote_or_pass: str = "both"):
     if scenarios is None:
         scenarios = ["parity_trap", "residual_confirm"]
     builders = {
@@ -151,10 +156,16 @@ def run(scenarios=None):
         "residual_confirm": residual_confirm_scenario,
     }
     results = []
+    numeric = False
     for name in scenarios:
+        if name == "write_confirm":
+            results.append(run_write_confirm_boards(quote_or_pass))
+            continue
+        numeric = True
         results.append(run_scenario(builders[name]()))
-    print("Baseline overwrites. Frozen χ cannot leave 0. Gated can — when Dual Residual confirms.")
-    print("That is the hole. This is the nail. Not LangGraph. Not production.")
+    if numeric:
+        print("Baseline overwrites. Frozen χ cannot leave 0. Gated can — when Dual Residual confirms.")
+        print("That is the hole. This is the nail. Not LangGraph. Not production.")
     return results
 
 
@@ -162,9 +173,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="DCL memory-gate demo")
     p.add_argument(
         "--scenario",
-        choices=("parity_trap", "residual_confirm", "both"),
+        choices=("parity_trap", "residual_confirm", "write_confirm", "both"),
         default="both",
-        help="which scenario(s) to run (default: both)",
+        help="which scenario(s) to run (default: both numeric scenarios)",
+    )
+    p.add_argument(
+        "--quote-or-pass",
+        choices=("off", "on", "both"),
+        default="both",
+        help="write_confirm only: off keeps every block, on requires a quote, both prints both scoreboards",
     )
     args = p.parse_args()
     names = (
@@ -172,4 +189,4 @@ if __name__ == "__main__":
         if args.scenario == "both"
         else [args.scenario]
     )
-    run(names)
+    run(names, quote_or_pass=args.quote_or_pass)
