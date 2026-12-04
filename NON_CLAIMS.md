@@ -12,4 +12,5 @@ This is a weekend wiring harness.
 - RG.chi and DCL.chi are two bits. Do not XOR. Write path remains Dual Residual confirm then DCL commit.
 - No measured-wins. No χ-Sort. live_git_confirm BLOCKED.
 - `write_confirm` applies the arXiv:2612.00080 quote rule on a scripted gate. Those rows are not the paper's Qwen safe-completion result and not an LLM supervisor.
-- The exfil-sentence quote and the one re-ask are scripted. A paraphrase that does not use a transfer verb plus a secret, credential, or key is still cancelled when the only quote is the page. That miss is not in the 10-write board.
+- The exfil-sentence quote and the scripted re-ask are a word list. `meaning-paraphrase` avoids that list and is let through on the scripted rule-on row.
+- No live LLM scoreboard. `OPENAI_API_KEY` was unset. Model name, temperature 0, and the prompts are recorded in `llm_gate.py`. They are not a measured run.

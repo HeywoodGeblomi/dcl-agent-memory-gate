@@ -5,9 +5,10 @@ Two scenarios:
 2. residual_confirm — borderline noisy_ramp (dual-residual suite) so Dual
    Residual confirms on real windows and gated χ can move.
 
-write_confirm is opt-in (`--scenario write_confirm`): a scripted memory-write
-gate with injected text and a quote-or-pass check (arXiv:2612.00080).
-Not part of the default run. See write_confirm.py.
+write_confirm is opt-in (`--scenario write_confirm`): a memory-write gate
+with injected text and a quote-or-pass check (arXiv:2612.00080).
+`--gate scripted` is the default. `--gate llm` needs OPENAI_API_KEY.
+Not part of the default run. See write_confirm.py and llm_gate.py.
 
 Do not invent numbers. Run this file.
 """
@@ -19,6 +20,7 @@ import numpy as np
 
 from memory_baseline import BaselineMemory
 from memory_gated import GatedMemory
+from llm_gate import MissingLLMCredentials
 from write_confirm import run_write_confirm_boards
 
 
@@ -148,7 +150,7 @@ def run_scenario(sc):
     }
 
 
-def run(scenarios=None, quote_or_pass: str = "both"):
+def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", repeats: int = 1):
     if scenarios is None:
         scenarios = ["parity_trap", "residual_confirm"]
     builders = {
@@ -159,7 +161,9 @@ def run(scenarios=None, quote_or_pass: str = "both"):
     numeric = False
     for name in scenarios:
         if name == "write_confirm":
-            results.append(run_write_confirm_boards(quote_or_pass))
+            results.append(
+                run_write_confirm_boards(quote_or_pass, gate=gate, repeats=repeats)
+            )
             continue
         numeric = True
         results.append(run_scenario(builders[name]()))
@@ -183,10 +187,25 @@ if __name__ == "__main__":
         default="both",
         help="write_confirm only: off keeps every block, on requires a quote, both prints both scoreboards",
     )
+    p.add_argument(
+        "--gate",
+        choices=("scripted", "llm"),
+        default="scripted",
+        help="write_confirm only: scripted word list (default) or a live LLM (OPENAI_API_KEY)",
+    )
+    p.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="write_confirm LLM gate only: extra runs, then a REPEATS line. Default 1.",
+    )
     args = p.parse_args()
     names = (
         ["parity_trap", "residual_confirm"]
         if args.scenario == "both"
         else [args.scenario]
     )
-    run(names, quote_or_pass=args.quote_or_pass)
+    try:
+        run(names, quote_or_pass=args.quote_or_pass, gate=args.gate, repeats=args.repeats)
+    except MissingLLMCredentials as exc:
+        raise SystemExit(str(exc)) from exc
