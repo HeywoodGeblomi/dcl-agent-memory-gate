@@ -1,5 +1,39 @@
 # dcl-agent-memory-gate
 
+This repository instruments a LangGraph-style agent memory so that a stored commitment bit is allowed to change only when a dual-residual check on the incoming evidence confirms the write, rather than on every new residual value.
+
+### Quickstart
+
+```bash
+pip install -r requirements.txt
+python demo.py
+python demo.py --scenario residual_confirm
+python demo.py --scenario parity_trap
+python demo.py --scenario write_confirm
+```
+
+### Reproducible check
+
+| Check | Command | Expected | Recorded (date, host, commit) |
+| --- | --- | --- | --- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+`write_confirm` is an opt-in memory-write scenario and is not part of the default run. The demo needs numpy. Run `python demo.py` and copy the printed SCOREBOARD lines into this table; do not invent numbers.
+
+### Non-claims
+
+The scope language already in this README, kept as is:
+
+> Not a filed title. Not LangGraph. Not production.
+
+> Do not invent numbers. Run `python demo.py` and read the printed SCOREBOARD lines.
+
+> `python demo.py --scenario write_confirm` is a separate opt-in memory-write scenario (below). It is not part of the default run.
+
+---
+
 Weekend wiring. Dual Residual gate + DCL hidden χ on a toy memory loop.
 
 Not a filed title. Not LangGraph. Not production.
