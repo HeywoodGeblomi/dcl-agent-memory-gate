@@ -202,3 +202,7 @@ Reply with one JSON object only: {"evidence": "exact span from the note text"}
 Public primitive: https://github.com/HeywoodGeblomi/dual-residual
 
 DCL kitchen stays private. This repo does not grant it.
+
+## Related repositories (archived)
+
+- [dcl-agent-memory-gate-eval](https://github.com/HeywoodGeblomi/dcl-agent-memory-gate-eval): Review copy of a toy Dual Residual + DCL memory-gate evaluation. Archived (read-only); folded here.
