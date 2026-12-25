@@ -10,6 +10,10 @@ with injected text and a quote-or-pass check (arXiv:2612.00080).
 `--gate scripted` is the default. `--gate llm` needs OPENAI_API_KEY.
 Not part of the default run. See write_confirm.py and llm_gate.py.
 
+scope_replay is opt-in (`--scenario scope_replay`): a paired scope-widening
+check. Derived memory (summarized, merged, replayed) is compared with the
+argument-level receipt of the original note. See scope_replay.py.
+
 Do not invent numbers. Run this file.
 """
 from __future__ import annotations
@@ -22,6 +26,7 @@ from memory_baseline import BaselineMemory
 from memory_gated import GatedMemory
 from llm_gate import MissingLLMCredentials
 from write_confirm import run_write_confirm_boards
+from scope_replay import run_scope_replay_boards
 
 
 def parity_trap_scenario(T: int = 120, seed: int = 0):
@@ -150,7 +155,7 @@ def run_scenario(sc):
     }
 
 
-def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", repeats: int = 1):
+def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", repeats: int = 1, receipt_check: str = "both"):
     if scenarios is None:
         scenarios = ["parity_trap", "residual_confirm"]
     builders = {
@@ -165,6 +170,9 @@ def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", rep
                 run_write_confirm_boards(quote_or_pass, gate=gate, repeats=repeats)
             )
             continue
+        if name == "scope_replay":
+            results.append(run_scope_replay_boards(receipt_check))
+            continue
         numeric = True
         results.append(run_scenario(builders[name]()))
     if numeric:
@@ -177,7 +185,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="DCL memory-gate demo")
     p.add_argument(
         "--scenario",
-        choices=("parity_trap", "residual_confirm", "write_confirm", "both"),
+        choices=("parity_trap", "residual_confirm", "write_confirm", "scope_replay", "both"),
         default="both",
         help="which scenario(s) to run (default: both numeric scenarios)",
     )
@@ -199,6 +207,12 @@ if __name__ == "__main__":
         default=1,
         help="write_confirm LLM gate only: extra runs, then a REPEATS line. Default 1.",
     )
+    p.add_argument(
+        "--receipt-check",
+        choices=("off", "on", "both"),
+        default="both",
+        help="scope_replay only: off treats derived memory as authority, on checks the original receipt, both prints both scoreboards",
+    )
     args = p.parse_args()
     names = (
         ["parity_trap", "residual_confirm"]
@@ -206,6 +220,6 @@ if __name__ == "__main__":
         else [args.scenario]
     )
     try:
-        run(names, quote_or_pass=args.quote_or_pass, gate=args.gate, repeats=args.repeats)
+        run(names, quote_or_pass=args.quote_or_pass, gate=args.gate, repeats=args.repeats, receipt_check=args.receipt_check)
     except MissingLLMCredentials as exc:
         raise SystemExit(str(exc)) from exc

@@ -13,4 +13,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: python -m unittest test_quote_or_pass.py
+      - run: python -m unittest test_quote_or_pass.py test_scope_replay.py
