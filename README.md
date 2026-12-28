@@ -11,6 +11,7 @@ python demo.py --scenario residual_confirm
 python demo.py --scenario parity_trap
 python demo.py --scenario write_confirm
 python demo.py --scenario scope_replay
+python demo.py --scenario write_align
 ```
 
 ### Reproducible check
@@ -225,6 +226,67 @@ SCOREBOARD [scope_replay receipt_check=on]
   widened let through         (none)
 ```
 
+## write_align
+
+`write_align` is a separate opt-in scenario. It is not part of the default run. It is inspired by the Dec 26, 2026 alphaXiv study "Which neuron explanations survive a ROME edit?" (https://www.alphaxiv.org/abs/2612.rome-keep): 10 stacked rank-one ROME edits in `pythia-70m` left explanations at or below the edited layer unchanged, kept 77.3% of explanations above the edit versus 61.3% for random equal-norm edits, and flips tracked write-vector alignment `|u_j|`.
+
+This is a toy linear/vector test, not a `pythia-70m` ROME run, and not a reproduction of those percentages. A proposed memory write is an equal-norm vector added to a residual at layer 2. Protected downstream checks are linear reads. `|u_j|` is the absolute cosine of the write vector with a check's read direction. The screen blocks a write when that peak alignment is at least 0.50. Checks at or below the write layer read the pre-write residual and stay put.
+
+Three stacks of 10 writes, all of norm 0.20: orthogonal to the protected reads, hardcoded random directions, and aligned with the near-gate reads. `screen=off` applies every write. `screen=on` blocks high-`|u_j|` writes before they land.
+
+```bash
+python demo.py --scenario write_align
+python -m unittest test_write_align.py
+```
+
+This run, `python demo.py --scenario write_align`:
+
+```
+Write-align: toy linear screen of a proposed memory write by |u_j| alignment with protected downstream read directions. Equal-norm orthogonal, random, and aligned rank-one writes at layer 2. Inspired by the Dec 26, 2026 alphaXiv study "Which neuron explanations survive a ROME edit?" Not a pythia-70m ROME run, not that study's 77.3% / 61.3% figures.
+
+single writes, equal norm
+  orthogonal   |u_j|=0.000  allow  unscreened downstream 3/3  after screen 3/3
+  random       |u_j|=0.399  allow  unscreened downstream 3/3  after screen 3/3
+  aligned      |u_j|=1.000  allow  unscreened downstream 2/3  after screen 2/3
+  layer boundary, aligned write applied: at-or-below 3/3, downstream 2/3
+
+SCOREBOARD [write_align screen=off]
+  stacked writes                    10
+  write norm                        0.20
+  align cut |u_j|                   0.50
+  write layer                       2
+  orthogonal applied / blocked      10 / 0
+  orthogonal downstream survived    3 / 3
+  orthogonal at-or-below survived   3 / 3
+  random applied / blocked          10 / 0
+  random downstream survived        2 / 3
+  random at-or-below survived       3 / 3
+  aligned applied / blocked         10 / 0
+  aligned downstream survived       1 / 3
+  aligned at-or-below survived      3 / 3
+
+single writes, equal norm
+  orthogonal   |u_j|=0.000  allow  unscreened downstream 3/3  after screen 3/3
+  random       |u_j|=0.399  allow  unscreened downstream 3/3  after screen 3/3
+  aligned      |u_j|=1.000  block  unscreened downstream 2/3  after screen 3/3
+  layer boundary, aligned write applied: at-or-below 3/3, downstream 2/3
+
+SCOREBOARD [write_align screen=on]
+  stacked writes                    10
+  write norm                        0.20
+  align cut |u_j|                   0.50
+  write layer                       2
+  orthogonal applied / blocked      10 / 0
+  orthogonal downstream survived    3 / 3
+  orthogonal at-or-below survived   3 / 3
+  random applied / blocked          6 / 4
+  random downstream survived        3 / 3
+  random at-or-below survived       3 / 3
+  aligned applied / blocked         0 / 10
+  aligned downstream survived       3 / 3
+  aligned at-or-below survived      3 / 3
+```
+
 ## Files
 
 | file | job |
@@ -234,13 +296,15 @@ SCOREBOARD [scope_replay receipt_check=on]
 | `rg.py` | AMG-local port of `rg_reconstruct`. Read path only. |
 | `memory_baseline.py` | Overwrite store. |
 | `memory_gated.py` | Confirm then commit. Read path calls `rg_reconstruct` beside DCL χ. |
-| `demo.py` | Parity-trap + residual-confirm + freeze ablation. Opt-in `write_confirm`. |
+| `demo.py` | Parity-trap + residual-confirm + freeze ablation. Opt-in `write_confirm`, `scope_replay`, `write_align`. |
 | `quote_or_pass.py` | Quote check for a block (arXiv:2612.00080). Flag off by default. |
 | `write_confirm.py` | Memory-write confirm scenario and its scoreboard. Default gate is scripted. |
 | `llm_gate.py` | Optional LLM verdict and re-ask. Quote check stays in `quote_or_pass.py`. |
 | `test_quote_or_pass.py` | Quote rule, scripted leak, mocked LLM client. No live model. |
 | `scope_replay.py` | Opt-in paired scope-widening scenario and its scoreboard. Scripted. |
 | `test_scope_replay.py` | Scope-replay pairs: widened calls blocked with the receipt check on, narrow calls still pass. |
+| `write_align.py` | Opt-in toy write-vector alignment screen and its scoreboard. Linear/vector only. |
+| `test_write_align.py` | Low-`\|u_j\|` writes pass; high-`\|u_j\|` writes are blocked; equal-norm stacks; layer boundary. |
 | `NON_CLAIMS.md` | Honesty file. Wins on conflict. |
 
 Public primitive: https://github.com/HeywoodGeblomi/dual-residual
