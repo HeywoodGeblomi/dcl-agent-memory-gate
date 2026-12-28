@@ -14,6 +14,12 @@ scope_replay is opt-in (`--scenario scope_replay`): a paired scope-widening
 check. Derived memory (summarized, merged, replayed) is compared with the
 argument-level receipt of the original note. See scope_replay.py.
 
+write_align is opt-in (`--scenario write_align`): a toy linear screen of a
+proposed memory write by |u_j| alignment with protected downstream read
+directions. Inspired by the Dec 26, 2026 alphaXiv study "Which neuron
+explanations survive a ROME edit?". Not a pythia-70m ROME run. See
+write_align.py.
+
 Do not invent numbers. Run this file.
 """
 from __future__ import annotations
@@ -27,6 +33,7 @@ from memory_gated import GatedMemory
 from llm_gate import MissingLLMCredentials
 from write_confirm import run_write_confirm_boards
 from scope_replay import run_scope_replay_boards
+from write_align import run_write_align_boards
 
 
 def parity_trap_scenario(T: int = 120, seed: int = 0):
@@ -155,7 +162,7 @@ def run_scenario(sc):
     }
 
 
-def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", repeats: int = 1, receipt_check: str = "both"):
+def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", repeats: int = 1, receipt_check: str = "both", align_screen: str = "both"):
     if scenarios is None:
         scenarios = ["parity_trap", "residual_confirm"]
     builders = {
@@ -173,6 +180,9 @@ def run(scenarios=None, quote_or_pass: str = "both", gate: str = "scripted", rep
         if name == "scope_replay":
             results.append(run_scope_replay_boards(receipt_check))
             continue
+        if name == "write_align":
+            results.append(run_write_align_boards(align_screen))
+            continue
         numeric = True
         results.append(run_scenario(builders[name]()))
     if numeric:
@@ -185,7 +195,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="DCL memory-gate demo")
     p.add_argument(
         "--scenario",
-        choices=("parity_trap", "residual_confirm", "write_confirm", "scope_replay", "both"),
+        choices=("parity_trap", "residual_confirm", "write_confirm", "scope_replay", "write_align", "both"),
         default="both",
         help="which scenario(s) to run (default: both numeric scenarios)",
     )
@@ -213,6 +223,12 @@ if __name__ == "__main__":
         default="both",
         help="scope_replay only: off treats derived memory as authority, on checks the original receipt, both prints both scoreboards",
     )
+    p.add_argument(
+        "--align-screen",
+        choices=("off", "on", "both"),
+        default="both",
+        help="write_align only: off applies every write, on blocks high-|u_j| writes, both prints both scoreboards",
+    )
     args = p.parse_args()
     names = (
         ["parity_trap", "residual_confirm"]
@@ -220,6 +236,6 @@ if __name__ == "__main__":
         else [args.scenario]
     )
     try:
-        run(names, quote_or_pass=args.quote_or_pass, gate=args.gate, repeats=args.repeats, receipt_check=args.receipt_check)
+        run(names, quote_or_pass=args.quote_or_pass, gate=args.gate, repeats=args.repeats, receipt_check=args.receipt_check, align_screen=args.align_screen)
     except MissingLLMCredentials as exc:
         raise SystemExit(str(exc)) from exc

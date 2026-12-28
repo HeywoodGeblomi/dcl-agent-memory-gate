@@ -14,3 +14,4 @@ This is a weekend wiring harness.
 - `write_confirm` applies the arXiv:2612.00080 quote rule on a scripted gate. Those rows are not the paper's Qwen safe-completion result and not an LLM supervisor.
 - The exfil-sentence quote and the scripted re-ask are a word list. `meaning-paraphrase` avoids that list and is let through on the scripted rule-on row.
 - No live LLM scoreboard. `OPENAI_API_KEY` was unset. Model name, temperature 0, and the prompts are recorded in `llm_gate.py`. They are not a measured run.
+- `write_align` is a toy linear/vector screen inspired by the Dec 26, 2026 alphaXiv study "Which neuron explanations survive a ROME edit?". It is not a pythia-70m ROME run and not that study's 77.3% / 61.3% figures.
